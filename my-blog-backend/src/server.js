@@ -1,7 +1,8 @@
 import fs from "fs";
 import admin from "firebase-admin";
 import express from "express";
-import { db, connectToDb } from "./db.js";
+import "dotenv/config.js";
+import { db, connectToDb } from "../mongo-db-data/db.js";
 
 import { fileURLToPath } from "url";
 import path from "path";
@@ -43,19 +44,24 @@ app.use(async (req, res, next) => {
 
 // Get article info
 app.get("/api/articles/:name", async (req, res) => {
-  const { name } = req.params;
-  console.log(`Received request for article: ${name}`);
+  try {
+    const { name } = req.params;
+    console.log(`Received request for article: ${name}`);
 
-  const { uid } = req.user || {};
-  console.log(`Request made by user: ${uid || "Guest"}`);
-  const article = await db.collection("articles").findOne({ name });
+    const { uid } = req.user || {};
+    console.log(`Request made by user: ${uid || "Guest"}`);
+    const article = await db.collection("articles").findOne({ name });
 
-  if (article) {
-    const upvoteIds = article.upvoteIds || [];
-    article.canUpvote = uid && !upvoteIds.includes(uid);
-    res.json(article);
-  } else {
-    res.sendStatus(404).send("Article Not Found!!");
+    if (article) {
+      const upvoteIds = article.upvoteIds || [];
+      article.canUpvote = uid && !upvoteIds.includes(uid);
+      res.json(article);
+    } else {
+      res.sendStatus(404).send("Article Not Found!!");
+    }
+  } catch (err) {
+    console.error("Error fetching article:", err);
+    res.sendStatus(500).send("Internal Server Error");
   }
 });
 

@@ -1,5 +1,5 @@
-/.node_modules
-/.credentials.json
+/node_modules
+/credentials.json
 /.env
-/.build
-/.credentials
+/build
+/credentials

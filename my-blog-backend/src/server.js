@@ -1,8 +1,9 @@
 import fs from "fs";
 import admin from "firebase-admin";
 import express from "express";
+import cors from "cors";
 import "dotenv/config.js";
-import { db, connectToDb } from "../mongo-db-data/db.js";
+import { db, connectToDb } from "./db.js";
 
 import { fileURLToPath } from "url";
 import path from "path";
@@ -18,8 +19,29 @@ admin.initializeApp({
 });
 
 const app = express();
+app.use(cors());
+
+const corsOptions = {
+  origin: [
+    "https://devInsights.vercel.app/",
+    "https://devInsights.divyashakti.eu.cc",
+    "http://127.0.0.1:3000",
+    "http://localhost:3000"
+  ],
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+};
+app.use(cors(corsOptions));
+
 app.use(express.json());
+
 app.use(express.static(path.join(__dirname, "../build")));
+
+// Test API endpoint
+app.get("/api", (req, res) => {
+  res.json({ message: "API is working 🚀" });
+});
+
 
 app.get(/^(?!\/api).+/, (req, res) => {
   res.sendFile(path.join(__dirname, "../build/index.html"));
